@@ -1,0 +1,4 @@
+# IDE and build output
+**/.idea/
+**/target/
+.DS_Store

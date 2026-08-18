@@ -2,6 +2,38 @@
 
 # 苍穹外卖-day01
 
+## macOS Docker 开发环境
+
+该分支从课程 day01 的初始工程创建。后端继续由 IDEA 在本机运行，管理端静态页面和 MySQL 则由 Docker Compose 提供，不依赖课程资料中的 Windows `nginx.exe`。
+
+后端使用 JDK 17。课程依赖的 Lombok 1.18.20 与 JDK 26 不兼容，请将 IDEA Project SDK 和 Maven Runner JRE 都设为 JDK 17。
+
+```bash
+docker compose up -d
+docker compose ps
+```
+
+- 管理端：<http://localhost:8081>
+- MySQL：`localhost:3306`，数据库 `sky_take_out`，用户名 `root`，密码 `root`
+- 后端：在 IDEA 中打开 `sky-take-out` Maven 项目，运行 `com.sky.SkyApplication`，服务端口为 `8080`
+
+首次启动会自动以 `utf8mb4` 连接导入 `资料/day01/数据库/sky.sql`，并执行 `docker/mysql/init/02-admin-password.sql` 修正 day02 的登录密码。管理端的 `/api/` 请求会被转发到本机后端的 `/admin/`。
+
+```bash
+# 停止环境并保留 MySQL 数据
+docker compose down
+
+# 查看数据库日志
+docker compose logs mysql
+
+# 重新导入 day01 初始数据和 UTF-8 中文数据（删除本项目 Docker 数据卷）
+docker compose down -v
+docker compose up -d
+
+# 验证字符集和中文数据
+docker compose exec mysql mysql -uroot -proot -e "SHOW VARIABLES LIKE 'character_set%'; USE sky_take_out; SELECT name, HEX(name) FROM category LIMIT 1;"
+```
+
 ## 课程内容
 
 - 软件开发整体介绍
@@ -1170,4 +1202,3 @@ public class EmployeeController {
 启动服务：访问http://localhost:8080/doc.html
 
 <img src="assets/image-20221107175649468.png" alt="image-20221107175649468" style="zoom:50%;" />
-
